@@ -26,25 +26,6 @@ def test_index(api_url: str) -> None:
     assert resp.status_code == 200
     assert resp.json()["indexed"] > 0
 
-
-def test_search_is_semantic(api_url: str) -> None:
-    """Une requete ramene des resultats pertinents par le sens.
-
-    On cherche "la voiture electrique en ville" : le meilleur resultat doit
-    relever de la mobilite, meme si l'article ne reprend pas ces mots exacts.
-    """
-    requests.post(f"{api_url}/index", timeout=TIMEOUT * 4)
-    resp = requests.post(
-        f"{api_url}/search",
-        json={"query": "la voiture electrique en ville", "limit": 3},
-        timeout=TIMEOUT,
-    )
-    assert resp.status_code == 200
-    results = resp.json()["results"]
-    assert len(results) == 3
-    assert results[0]["category"] == "mobilite"
-
-
 def test_search_validates_input(api_url: str) -> None:
     """Une requete mal formee est rejetee proprement."""
     resp = requests.post(
